@@ -11,14 +11,16 @@ The project is being developed as a modular monolith. Financial calculations and
 - Python 3.12+ backend with FastAPI
 - PostgreSQL persistence through SQLAlchemy 2.x and psycopg 3
 - Alembic-managed database migrations
-- Organization, user, and organization-membership models
+- Organization, user, membership, and revocable authentication-session models
+- Password hashing with Argon2id through pwdlib
+- Opaque bearer sessions; only SHA-256 token digests are stored
+- Registration, login, logout, and authenticated profile endpoints
+- Organization membership checks enforced server-side
 - Database constraints for unique organization slugs, case-insensitive user emails, unique memberships, and supported membership roles
 - API liveness endpoint at `GET /health`
 - Database readiness endpoint at `GET /ready`
 - OpenAPI documentation at `/docs`
 - Pytest tests and GitHub Actions CI
-
-Authentication, authorization enforcement, financial connectors, reconciliation, and production deployment are not implemented yet. The identity tables are a persistence foundation, not a complete authentication system.
 
 ## Local development
 
@@ -72,13 +74,33 @@ python -m pytest
 python -m ruff check .
 ```
 
+## Authentication API
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | `/auth/register` | Create a user and their first organization |
+| POST | `/auth/login` | Verify credentials and issue a bearer token |
+| POST | `/auth/logout` | Revoke the supplied bearer token |
+| GET | `/auth/me` | Return the authenticated user's profile |
+| GET | `/organizations` | List only organizations the authenticated user belongs to |
+| GET | `/organizations/{organization_id}/membership` | Return membership only to a member of that organization |
+
+Registration returns the created user and organization. Registration requires an organization name and slug, a full name, a valid email address, and a password of at least 12 characters. Login returns a random opaque bearer token with a 12-hour expiry. Send it in the `Authorization: Bearer <token>` header. Logout revokes that token.
+
 ## Database model
 
 - `organizations`: tenant identity and unique slug.
-- `users`: global user identity with normalized, case-insensitive unique email.
+- `users`: global user identity with normalized, case-insensitive unique email and an optional password hash.
 - `memberships`: organization-scoped user role (`owner`, `admin`, `member`, or `viewer`).
+- `auth_sessions`: token digest, expiry, and revocation timestamp; raw bearer tokens are not stored.
 
-A user can belong to multiple organizations, but only once per organization. Foreign keys cascade when an organization or user is deleted. These tables do not yet implement login, sessions, invitations, or authorization checks.
+A user can belong to multiple organizations, but only once per organization. The organization membership endpoint verifies the authenticated user's membership against the requested organization ID and returns 404 when no membership exists.
+
+## Security boundaries
+
+The current authentication foundation does not yet include MFA, email verification, password reset, invitation flows, login rate limiting, automated expired-session cleanup, or a complete role-permission matrix. Organization membership is enforced on the membership endpoint; future tenant data endpoints must use the same server-side authorization boundary. Do not expose financial data routes until tenant authorization tests cover every operation.
+
+This backend is not yet a production financial system. Production deployment requires additional security controls, operational monitoring, backup/restore validation, and an independent security review.
 
 ## Engineering principles
 
@@ -91,4 +113,4 @@ A user can belong to multiple organizations, but only once per organization. For
 
 ## Project status
 
-This repository is under active development. The backend now has a database and identity-model foundation, but it is not yet a production financial system. Financial data persistence, authentication, provider integrations, and reconciliation are still pending.
+The repository is under active development. The backend now has database, identity, and initial authentication foundations. Financial data persistence, provider integrations, reconciliation, and production deployment are still pending.

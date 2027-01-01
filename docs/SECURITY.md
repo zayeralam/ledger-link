@@ -3,6 +3,17 @@
 ## Status
 This document defines required controls for development and future production readiness. It does not claim that the repository or product currently implements these controls, and it is not a certification or compliance attestation.
 
+## Implemented in the current backend
+- Passwords are hashed using Argon2id via pwdlib; plaintext passwords are not persisted.
+- Login issues cryptographically random opaque bearer tokens.
+- Only SHA-256 digests of session tokens are stored.
+- Sessions have a 12-hour expiry and can be revoked through logout.
+- Organization membership is checked server-side for the membership endpoint.
+- Database constraints enforce unique organization slugs, case-insensitive unique user emails, unique organization memberships, and allowed membership roles.
+- Authentication tests cover registration, login, logout, invalid credentials, token-digest storage, and cross-tenant membership denial.
+
+These controls are a starting point, not a complete production authentication or authorization program.
+
 ## Security objectives
 Protect customer financial data, prevent cross-tenant access, secure third-party integrations, preserve audit integrity, and constrain automated/AI-assisted actions.
 
@@ -13,6 +24,8 @@ Protect customer financial data, prevent cross-tenant access, secure third-party
 - Apply least privilege to users, service identities, workers, and integrations.
 - Rotate and revoke sessions and integration credentials.
 - Never rely on frontend visibility controls as authorization.
+- Add login and registration rate limits, email verification, password reset, invitation workflows, and expired-session cleanup before production.
+- Define and test a complete role-permission matrix before adding tenant financial-data endpoints.
 
 ## Secrets and integration credentials
 - Never commit API keys, OAuth secrets, access tokens, refresh tokens, or production credentials.
