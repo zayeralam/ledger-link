@@ -8,7 +8,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ledgerlink.models import AuthSession, Membership, Organization, User
-from ledgerlink.security import create_session_token, hash_password, hash_session_token, verify_password
+from ledgerlink.security import (
+    create_session_token,
+    hash_password,
+    hash_session_token,
+    verify_password,
+)
 
 SESSION_TTL = timedelta(hours=12)
 
@@ -31,20 +36,19 @@ def register_user(
     password: str,
 ) -> tuple[User, Organization]:
     """Create a user, their organization, and owner membership atomically."""
-    normalized_email = email.strip().lower()
     if not full_name.strip() or not organization_name.strip():
         raise ValueError("Names must not be blank")
 
     organization = Organization(name=organization_name.strip(), slug=organization_slug)
     user = User(
-        email=normalized_email,
+        email=email.strip().lower(),
         full_name=full_name.strip(),
         password_hash=hash_password(password),
     )
-    db.add_all([organization, user])
-    db.flush()
-    db.add(Membership(organization=organization, user=user, role="owner"))
     try:
+        db.add_all([organization, user])
+        db.flush()
+        db.add(Membership(organization=organization, user=user, role="owner"))
         db.commit()
     except IntegrityError as exc:
         db.rollback()
