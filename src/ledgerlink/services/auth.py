@@ -62,7 +62,11 @@ def register_user(
 def issue_session(db: Session, *, email: str, password: str) -> tuple[str, datetime, User]:
     """Verify credentials and persist only a hash of the bearer token."""
     user = db.scalar(select(User).where(User.email == email.strip().lower()))
-    if user is None or user.password_hash is None or not verify_password(password, user.password_hash):
+    if (
+        user is None
+        or user.password_hash is None
+        or not verify_password(password, user.password_hash)
+    ):
         raise AuthenticationError("Invalid email or password")
 
     token = create_session_token()
