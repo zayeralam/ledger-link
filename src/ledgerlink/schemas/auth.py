@@ -50,3 +50,18 @@ class MembershipResponse(BaseModel):
     organization_name: str
     organization_slug: str
     role: str
+
+
+class OrganizationResponse(BaseModel):
+    """Public organization identity."""
+
+    id: UUID
+    name: str
+    slug: str
+
+
+class RegistrationResponse(BaseModel):
+    """New user and organization created by registration."""
+
+    user: UserResponse
+    organization: OrganizationResponse
