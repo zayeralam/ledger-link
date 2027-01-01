@@ -20,6 +20,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ledgerlink.database.base import Base
+from ledgerlink.models.identity import Organization
 
 
 class ExternalAccount(Base):
