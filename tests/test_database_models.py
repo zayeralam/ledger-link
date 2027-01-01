@@ -55,3 +55,15 @@ def test_invalid_membership_role_is_rejected(session: Session) -> None:
 
     with pytest.raises(IntegrityError):
         session.commit()
+
+
+def test_case_insensitive_duplicate_email_is_rejected(session: Session) -> None:
+    session.add_all(
+        [
+            User(email="owner@example.com", full_name="Owner One"),
+            User(email="OWNER@example.com", full_name="Owner Two"),
+        ]
+    )
+
+    with pytest.raises(IntegrityError):
+        session.commit()
