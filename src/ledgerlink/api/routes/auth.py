@@ -8,7 +8,14 @@ from sqlalchemy.orm import Session
 from ledgerlink.api.dependencies import get_current_user, oauth2_scheme
 from ledgerlink.database.session import get_db
 from ledgerlink.models import User
-from ledgerlink.schemas.auth import LoginRequest, RegisterRequest, SessionResponse, UserResponse
+from ledgerlink.schemas.auth import (
+    LoginRequest,
+    OrganizationResponse,
+    RegisterRequest,
+    RegistrationResponse,
+    SessionResponse,
+    UserResponse,
+)
 from ledgerlink.services.auth import (
     AuthenticationError,
     RegistrationConflict,
@@ -20,11 +27,13 @@ from ledgerlink.services.auth import (
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, db: Annotated[Session, Depends(get_db)]) -> User:
+@router.post("/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
+def register(
+    payload: RegisterRequest, db: Annotated[Session, Depends(get_db)]
+) -> RegistrationResponse:
     """Register a user and create their first organization."""
     try:
-        user, _organization = register_user(
+        user, organization = register_user(
             db,
             organization_name=payload.organization_name,
             organization_slug=payload.organization_slug,
@@ -36,7 +45,11 @@ def register(payload: RegisterRequest, db: Annotated[Session, Depends(get_db)]) 
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return user
+
+    return RegistrationResponse(
+        user=UserResponse.model_validate(user),
+        organization=OrganizationResponse.model_validate(organization),
+    )
 
 
 @router.post("/login", response_model=SessionResponse)
