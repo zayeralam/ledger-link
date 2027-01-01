@@ -55,6 +55,8 @@ class MembershipResponse(BaseModel):
 class OrganizationResponse(BaseModel):
     """Public organization identity."""
 
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     name: str
     slug: str
