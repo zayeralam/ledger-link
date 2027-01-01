@@ -10,7 +10,9 @@ class RegisterRequest(BaseModel):
     """Create a user and their first organization."""
 
     organization_name: str = Field(min_length=1, max_length=200)
-    organization_slug: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", min_length=2, max_length=100)
+    organization_slug: str = Field(
+        pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", min_length=2, max_length=100
+    )
     full_name: str = Field(min_length=1, max_length=200)
     email: EmailStr
     password: SecretStr = Field(min_length=12, max_length=128)
