@@ -51,6 +51,15 @@ These are proposed choices, not evidence of implemented dependencies. Pin suppor
 - Define transaction lifecycle and correction semantics before write paths.
 - Use database constraints and transactions to enforce uniqueness and consistency.
 
+## Initial canonical transaction schema
+
+The first financial persistence increment contains:
+
+- `external_accounts`: source system, external account identifier, display name, optional account type, organization scope, and creation time.
+- `financial_transactions`: organization and external-account scope, external record identifier, transaction date, description, `NUMERIC(20, 6)` amount, currency code, status, optional source timestamp, and ingestion/creation timestamps.
+
+A unique constraint on organization, external account, and external record ID provides a database-level idempotency boundary for imported records. A composite foreign key binds each transaction to an external account in the same organization. The schema does not store raw provider payloads by default. Provider-specific mapping, CSV parsing, ingestion batches, reconciliation, and currency conversion are separate future increments.
+
 ## Multi-tenancy
 Every tenant-owned record must carry an organization scope or be reachable only through a tenant-scoped parent with enforced constraints.
 - Resolve tenant context from authenticated membership, never an untrusted request field alone.
