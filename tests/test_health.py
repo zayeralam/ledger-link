@@ -1,7 +1,7 @@
 """Tests for operational health endpoints."""
 
-from sqlalchemy import create_engine
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 
 from ledgerlink.main import app
 
