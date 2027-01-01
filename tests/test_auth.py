@@ -98,6 +98,17 @@ def test_invalid_password_returns_401(client: TestClient) -> None:
     assert response.status_code == 401
 
 
+
+def test_authenticated_user_lists_only_their_organizations(client: TestClient) -> None:
+    token = register_and_login(client)
+    response = client.get("/organizations", headers={"Authorization": f"Bearer {token}"})
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["organization_slug"] == "acme-finance"
+    assert response.json()[0]["role"] == "owner"
+
+
 def test_membership_endpoint_rejects_other_tenant(
     client: TestClient, db_factory: sessionmaker[Session]
 ) -> None:
