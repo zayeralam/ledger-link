@@ -87,6 +87,17 @@ python -m ruff check .
 
 Registration returns the created user and organization. Registration requires an organization name and slug, a full name, a valid email address, and a password of at least 12 characters. Login returns a random opaque bearer token with a 12-hour expiry. Send it in the `Authorization: Bearer <token>` header. Logout revokes that token.
 
+## Canonical financial data
+
+The initial canonical data layer includes:
+
+- `external_accounts`: an organization's account identity in CSV, QuickBooks, Xero, Stripe, or manual sources.
+- `financial_transactions`: normalized transaction date, description, fixed-precision decimal amount, ISO-shaped currency code, status, source record ID, and ingestion timestamp.
+
+Source identity is unique within an organization and external account, preventing duplicate imports of the same provider record. A composite foreign key prevents a transaction from referencing an external account owned by a different organization. Monetary amounts use PostgreSQL `NUMERIC(20, 6)`; the API and model do not use binary floating-point amounts. Different currencies remain separate and are not implicitly aggregated.
+
+The current data layer does not yet include a CSV parser/import endpoint, provider connectors, reconciliation rules, invoices, payments, or audit-event workflows.
+
 ## Database model
 
 - `organizations`: tenant identity and unique slug.
