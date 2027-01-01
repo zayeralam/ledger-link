@@ -1,6 +1,7 @@
-"""Tests for the operational health endpoint."""
+"""Tests for operational health endpoints."""
 
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 
 from ledgerlink.main import app
 
@@ -16,6 +17,17 @@ def test_health_endpoint_returns_liveness_and_version() -> None:
         "service": "ledgerlink-api",
         "version": "0.1.0",
     }
+
+
+def test_readiness_endpoint_checks_database(monkeypatch) -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    monkeypatch.setattr("ledgerlink.api.routes.health.get_engine", lambda: engine)
+
+    response = client.get("/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready", "database": "ok"}
+    engine.dispose()
 
 
 def test_openapi_document_is_available() -> None:
