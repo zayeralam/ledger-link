@@ -1,8 +1,8 @@
 """Environment-backed application configuration."""
 
+import os
 from dataclasses import dataclass
 from functools import lru_cache
-import os
 
 
 @dataclass(frozen=True, slots=True)
