@@ -48,6 +48,12 @@ Preserve source identifiers and provenance. Retain raw provider payloads only wh
 ### Close workspace
 Period checklist, reconciliation status, unresolved exceptions, reviewer comments, approvals, and exportable evidence/activity history.
 
+## Current canonical data foundation
+
+The initial persisted financial schema provides organization-scoped external accounts and normalized financial transactions. Each transaction preserves its source account and external record identifier. Database uniqueness prevents duplicate source records within the same organization/account boundary, and a composite foreign key prevents cross-organization account references.
+
+Amounts use fixed-precision decimal storage and each record carries a three-character uppercase currency code. Currency conversion and cross-currency aggregation are intentionally not implemented.
+
 ## MVP non-goals
 - Replacing a general ledger or ERP.
 - Autonomous journal posting or ledger mutation.
