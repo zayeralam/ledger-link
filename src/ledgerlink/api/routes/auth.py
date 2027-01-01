@@ -5,7 +5,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
-from ledgerlink.api.dependencies import get_current_user, get_db
+from ledgerlink.api.dependencies import get_current_user, oauth2_scheme
+from ledgerlink.database.session import get_db
 from ledgerlink.models import User
 from ledgerlink.schemas.auth import LoginRequest, RegisterRequest, SessionResponse, UserResponse
 from ledgerlink.services.auth import (
@@ -58,7 +59,7 @@ def login(payload: LoginRequest, db: Annotated[Session, Depends(get_db)]) -> Ses
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(
-    token: Annotated[str, Depends(__import__("fastapi").security.OAuth2PasswordBearer(tokenUrl="/auth/login"))],
+    token: Annotated[str, Depends(oauth2_scheme)],
     db: Annotated[Session, Depends(get_db)],
 ) -> Response:
     """Revoke the current bearer token."""
