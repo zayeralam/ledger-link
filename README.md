@@ -82,9 +82,10 @@ python -m ruff check .
 | POST | `/auth/login` | Verify credentials and issue a bearer token |
 | POST | `/auth/logout` | Revoke the supplied bearer token |
 | GET | `/auth/me` | Return the authenticated user's profile |
+| GET | `/organizations` | List only organizations the authenticated user belongs to |
 | GET | `/organizations/{organization_id}/membership` | Return membership only to a member of that organization |
 
-Registration requires an organization name and slug, a full name, a valid email address, and a password of at least 12 characters. Login returns a random opaque bearer token with a 12-hour expiry. Send it in the `Authorization: Bearer <token>` header. Logout revokes that token.
+Registration returns the created user and organization. Registration requires an organization name and slug, a full name, a valid email address, and a password of at least 12 characters. Login returns a random opaque bearer token with a 12-hour expiry. Send it in the `Authorization: Bearer <token>` header. Logout revokes that token.
 
 ## Database model
 
