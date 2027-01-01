@@ -60,6 +60,7 @@ class ExternalAccount(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
+    organization: Mapped["Organization"] = relationship()
     transactions: Mapped[list["FinancialTransaction"]] = relationship(
         back_populates="external_account"
     )
